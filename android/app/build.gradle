@@ -1,0 +1,76 @@
+plugins {
+    id 'com.android.application'
+}
+
+// The build number comes from GitHub Actions, so every build installs over the last one.
+def buildNumber = (System.getenv('GITHUB_RUN_NUMBER') ?: '1') as Integer
+
+// Bump android/native-api.txt whenever the Java code or the manifest changes. Phones on an older
+// number then fetch and install the new APK; otherwise they only fetch the small game update.
+def nativeApi = rootProject.file('native-api.txt').text.trim() as Integer
+
+// Where the app looks for updates: this repo's latest GitHub Release.
+def repo = System.getenv('GITHUB_REPOSITORY')
+def updateBase = repo ? "https://github.com/${repo}/releases/latest/download/" : ''
+
+android {
+    namespace 'com.samdev.kingscard'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.samdev.kingscard'
+        minSdk 24
+        targetSdk 35
+        versionCode buildNumber
+        versionName "1.0.${buildNumber}"
+        buildConfigField 'int', 'WEB_VERSION', "${buildNumber}"
+        buildConfigField 'int', 'NATIVE_API', "${nativeApi}"
+        buildConfigField 'String', 'UPDATE_BASE', "\"${updateBase}\""
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    // One fixed signing key kept in the repo so updates install without uninstalling first.
+    // Before a Play Store release, replace it with a private key that is NOT committed.
+    signingConfigs {
+        shared {
+            storeFile rootProject.file('keystore/kingscard.p12')
+            storeType 'pkcs12'
+            storePassword 'kingscard'
+            keyAlias 'kingscard'
+            keyPassword 'kingscard'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.shared
+        }
+        debug {
+            signingConfig signingConfigs.shared
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+// The game itself (HTML, CSS, JS, fonts) lives in /www at the top of the repo.
+// Copy it into the app's assets on every build so there is only one copy to edit.
+def gameAssets = layout.buildDirectory.dir('gameAssets')
+def syncGame = tasks.register('syncGame', Sync) {
+    from rootProject.file('../www')
+    into gameAssets.map { it.dir('www') }
+}
+android.sourceSets.main.assets.srcDir(gameAssets)
+tasks.named('preBuild') { dependsOn syncGame }

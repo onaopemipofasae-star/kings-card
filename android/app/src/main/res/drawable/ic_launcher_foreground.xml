@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An oxblood card back with an ivory card and crown in front of it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:pivotX="54" android:pivotY="56" android:rotation="12">
+        <path
+            android:fillColor="#7D1424"
+            android:strokeColor="#E9B44C"
+            android:strokeWidth="1.5"
+            android:pathData="M45.5,32h21a4.5,4.5 0 0 1 4.5,4.5v33a4.5,4.5 0 0 1 -4.5,4.5h-21a4.5,4.5 0 0 1 -4.5,-4.5v-33a4.5,4.5 0 0 1 4.5,-4.5z" />
+    </group>
+    <group android:pivotX="52" android:pivotY="52" android:rotation="-9">
+        <path
+            android:fillColor="#F7EEDA"
+            android:pathData="M41.5,31h21a4.5,4.5 0 0 1 4.5,4.5v33a4.5,4.5 0 0 1 -4.5,4.5h-21a4.5,4.5 0 0 1 -4.5,-4.5v-33a4.5,4.5 0 0 1 4.5,-4.5z" />
+        <path
+            android:fillColor="#7D1424"
+            android:pathData="M43,55.06L42.46,48.22L47.68,52.18L52,45.34L56.32,52.18L61.54,48.22L61,55.06Z" />
+        <path
+            android:fillColor="#7D1424"
+            android:pathData="M43,56.14h18v2.16h-18z" />
+        <path
+            android:fillColor="#7D1424"
+            android:pathData="M50.83,44.26a1.17,1.17 0 1 0 2.34,0a1.17,1.17 0 1 0 -2.34,0M41.1,47.32a1,1 0 1 0 2,0a1,1 0 1 0 -2,0M60.9,47.32a1,1 0 1 0 2,0a1,1 0 1 0 -2,0" />
+    </group>
+</vector>
