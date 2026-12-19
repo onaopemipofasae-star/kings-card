@@ -59,9 +59,13 @@
   TableView.prototype.measure = function () {
     var r = this.root.getBoundingClientRect();
     var W = this.W = r.width, H = this.H = r.height;
-    var cs = getComputedStyle($('t-menu').parentNode);
-    var sat = Math.max(0, parseFloat(cs.paddingTop) - 8) || 0;
-    var sab = parseFloat(getComputedStyle($('toast')).bottom) - 26 || 0;
+    // Room taken by the camera cut-out and system bars, read from a hidden probe whose padding is
+    // exactly those insets. (Never read this off a visible element: its position can change.)
+    var ps = getComputedStyle($('safe-probe'));
+    var sat = Math.max(0, parseFloat(ps.paddingTop) || 0);
+    var sab = Math.max(0, parseFloat(ps.paddingBottom) || 0);
+    if (sat > r.height * 0.25) sat = 0;
+    if (sab > r.height * 0.25) sab = 0;
     var land = this.land = W > H * 1.15;
     this.root.classList.toggle('land', land);
     var cw;

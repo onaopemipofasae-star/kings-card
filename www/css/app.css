@@ -25,6 +25,7 @@ input { font: inherit; }
 :focus-visible { outline: 2.5px solid var(--gold); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 svg.defs { position: absolute; width: 0; height: 0; }
+#safe-probe { position: absolute; left: 0; top: 0; width: 0; height: 0; visibility: hidden; pointer-events: none; padding: var(--sat) 0 var(--sab) 0; box-sizing: content-box; }
 
 /* The cloth */
 #app {
