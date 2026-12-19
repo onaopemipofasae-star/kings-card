@@ -42,6 +42,7 @@ function playRound(state, levels, rng, stats) {
     mem.observe(r.events, before);
     check(state, 'step ' + steps);
   }
+  if (state.winReason === 'checkup' && !E.canFinishOn(state.rules, state.top.n)) throw new Error('checked up on a card this house does not allow: ' + state.top.id + ' (' + state.rules.finish + ')');
   stats.steps += steps; stats.rounds++;
   stats.reason[state.winReason] = (stats.reason[state.winReason] || 0) + 1;
   if (state.rules.knockout !== 'off') {
@@ -56,6 +57,9 @@ const ruleSets = [
   {},
   { defend: 'pass' },
   { defend: 'off', finishOnAction: false, callLast: true },
+  { finish: 'noturn', finishPenalty: true },
+  { finish: 'plain', defend: 'pass' },
+  { finish: 'any', finishPenalty: true, defend: 'pass', marketOut: 'count' },
   { marketOut: 'count', handSize: 7 },
   { holdOn: false, pickTwo: false, pickThree: false, suspension: false, generalMarket: false, handSize: 3 },
   { handSize: 7, callLast: true, marketOut: 'count', finishOnAction: false }
@@ -85,7 +89,7 @@ for (const style of ['count', 'playon']) for (const knockN of [1, 2, 3]) for (co
   for (let g = 0; g < 60; g++) {
     const rng = E.makeRng(seed * 17 + 3);
     const levels = []; for (let i = 0; i < n; i++) levels.push(['easy', 'normal', 'hard'][(i + g) % 3]);
-    const state = E.createGame(levels.map((l, i) => ({ name: 'B' + i, kind: 'bot', level: l })), { knockout: style, knockN, marketOut, defend: g % 2 ? 'block' : 'pass' }, seed++);
+    const state = E.createGame(levels.map((l, i) => ({ name: 'B' + i, kind: 'bot', level: l })), { knockout: style, knockN, marketOut, defend: g % 2 ? 'block' : 'pass', finish: ['any', 'noturn', 'plain'][g % 3], finishPenalty: g % 4 < 2 }, seed++);
     let stages = 0; const want = E.stagesLeft(n, knockN);
     while (state.matchWinner == null) {
       if (++stages > 10) throw new Error('knockout did not finish');

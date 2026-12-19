@@ -27,7 +27,8 @@
     suspension: true,       // 8  - next player misses a turn
     generalMarket: true,    // 14 - everyone else takes one, you play again
     defend: 'block',        // answering a 2 with a 2 (or a 5 with a 5): 'off' | 'block' (it ends there) | 'pass' (next player takes the lot)
-    finishOnAction: true,   // may your last card be an action card?
+    finish: 'any',          // which card may check up: 'any' | 'noturn' (not 20, 1, 8, 14) | 'plain' (plain numbers only)
+    finishPenalty: false,   // checking up on a 2, 5 or 14 still makes the others take their cards before the count
     callLast: false,        // must you call "Last card" yourself (else take two)
     marketOut: 'reshuffle', // 'reshuffle' | 'count' when the market runs out
     roundsToWin: 1,         // used when knockout is off
@@ -94,12 +95,26 @@
     return null;
   }
 
+  /* May this number be the card you check up on?
+     'any'    every card
+     'noturn' not the 20, and not cards that hand the turn back to you (1, 8, 14)
+     'plain'  plain numbers only: no action card at all */
+  function canFinishOn(rules, n) {
+    if (rules.finish === 'plain') return !isAction(rules, n);
+    if (rules.finish === 'noturn') {
+      return !(n === 20 || (n === 1 && rules.holdOn) || (n === 8 && rules.suspension) || (n === 14 && rules.generalMarket));
+    }
+    return true;
+  }
+
   /* Fill in missing rules, and read rule sets saved by older versions. */
   function normalizeRules(rules) {
     var r = {};
     rules = rules || {};
     Object.keys(DEFAULT_RULES).forEach(function (k) { r[k] = rules[k] !== undefined ? rules[k] : DEFAULT_RULES[k]; });
     if (rules.defend === undefined && rules.stackPicks !== undefined) r.defend = rules.stackPicks ? 'pass' : 'off';
+    if (rules.finish === undefined && rules.finishOnAction !== undefined) r.finish = rules.finishOnAction ? 'any' : 'plain';
+    if (['any', 'noturn', 'plain'].indexOf(r.finish) < 0) r.finish = 'any';
     if (['off', 'block', 'pass'].indexOf(r.defend) < 0) r.defend = 'block';
     if (['off', 'count', 'playon'].indexOf(r.knockout) < 0) r.knockout = 'off';
     r.knockN = Math.max(1, Math.min(3, r.knockN | 0));
@@ -121,7 +136,7 @@
     } else if (card.s !== S.top.s && card.n !== S.top.n) {
       return false;
     }
-    if (!S.rules.finishOnAction && handLen === 1 && isAction(S.rules, card.n)) return false;
+    if (handLen === 1 && !canFinishOn(S.rules, card.n)) return false; // go to market instead
     return true;
   }
 
@@ -263,6 +278,41 @@
     return true;
   }
 
+  /* House rule: checking up on a 2, 5 or 14 still costs the others their cards before the count. */
+  function lastCardBites(state, seat, card, defending, ev) {
+    var kind = actionName(state.rules, card.n);
+    function take(who, n, why) {
+      var got = [];
+      for (var i = 0; i < n; i++) {
+        if (!state.market.length) {
+          if (state.rules.marketOut !== 'reshuffle' || !state.pile.length) break;
+          refill(state, ev, true);
+        }
+        var c = state.market.pop();
+        state.players[who].hand.push(c); got.push(c);
+      }
+      if (got.length) ev.push({ t: 'draw', p: who, cards: got, why: why });
+    }
+    if (kind === 'pick2' || kind === 'pick3') {
+      var add = kind === 'pick2' ? 2 : 3;
+      if (defending && state.rules.defend === 'block') { state.pending = null; return; } // a defence that ends the pick bites nobody
+      var n = (state.pending && state.pending.k === kind ? state.pending.n : 0) + add;
+      var target = nextSeat(state, seat, 1);
+      state.pending = null;
+      if (target === seat) return;
+      ev.push({ t: 'fx', k: kind, p: seat, target: target, n: n, defend: defending });
+      take(target, n, kind);
+    } else if (kind === 'market') {
+      ev.push({ t: 'fx', k: 'market', p: seat });
+      var s = seat;
+      for (var k = 0; k < state.players.length; k++) {
+        s = nextSeat(state, s, 1);
+        if (s === seat) break;
+        take(s, 1, 'general');
+      }
+    }
+  }
+
   function totals(state) {
     return state.players.map(function (p) { return handPoints(p.hand); });
   }
@@ -386,6 +436,7 @@
       var finished = !P.hand.length;
       if (finished) {
         if (state.rules.knockout !== 'playon') {
+          if (state.rules.finishPenalty) lastCardBites(state, seat, card, defending, ev);
           settle(state, ev, 'checkup', seat);
           return { ok: true, events: ev };
         }
@@ -504,7 +555,7 @@
     SHAPES: SHAPES, NUMBERS: NUMBERS, WILD: WILD, DEFAULT_RULES: DEFAULT_RULES,
     buildDeck: buildDeck, packsFor: packsFor, makeRng: makeRng, shuffle: shuffle,
     cardPoints: cardPoints, handPoints: handPoints, normalizeRules: normalizeRules,
-    isAction: isAction, actionName: actionName, canPlay: canPlay, playable: playable,
+    isAction: isAction, actionName: actionName, canFinishOn: canFinishOn, canPlay: canPlay, playable: playable,
     isIn: isIn, inCount: inCount, aliveCount: aliveCount, stageName: stageName, stagesLeft: stagesLeft,
     createGame: createGame, startRound: startRound, apply: apply,
     viewFor: viewFor, eventsFor: eventsFor, nextSeat: nextSeat

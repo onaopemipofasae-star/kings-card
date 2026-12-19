@@ -60,7 +60,7 @@
     if (givesAnotherTurn(rules, card.n, seats)) {
       // another turn is only good if we can use it
       var canFollow = rest.some(function (c) {
-        if (!rules.finishOnAction && rest.length === 1 && E.isAction(rules, c.n)) return false;
+        if (rest.length === 1 && !E.canFinishOn(rules, c.n)) return false;
         return c.n === 20 || c.s === card.s || c.n === card.n;
       });
       s += canFollow ? 12 : -9;

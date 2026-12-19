@@ -624,7 +624,7 @@
       st.textContent = options.length ? 'Take ' + v.pending.n + ', or defend with your ' + num : 'Take ' + v.pending.n + ' from the market';
       mk.classList.add('hot');
     } else if (!options.length) {
-      st.textContent = 'Nothing fits. Go to market';
+      st.textContent = v.hand.length === 1 && !E.canFinishOn(v.rules, v.hand[0].n) ? 'No check up on that card. Go to market' : 'Nothing fits. Go to market';
       mk.classList.add('hot');
     } else {
       st.textContent = 'Your turn';
@@ -659,7 +659,7 @@
     if (!this.interactive()) { if (v && v.turn !== this.me) this.nope(el, 'Wait for your turn'); return; }
     if (!E.canPlay(v, card, v.hand.length)) {
       var why = v.pending ? 'Take ' + v.pending.n + ' from the market' + (v.rules.defend !== 'off' ? ', or defend with a ' + (v.pending.k === 'pick2' ? 2 : 5) : '')
-        : (!v.rules.finishOnAction && v.hand.length === 1 && E.isAction(v.rules, card.n)) ? 'You cannot finish on an action card'
+        : (v.hand.length === 1 && !E.canFinishOn(v.rules, card.n)) ? 'Your house does not allow a check up on that card. Go to market'
           : v.top.n === 20 ? 'You need a ' + C.SHAPE_NAME[v.called].toLowerCase() + ' or a 20'
             : 'Match the ' + C.SHAPE_NAME[v.top.s].toLowerCase() + ' or the ' + v.top.n;
       this.nope(el, why);

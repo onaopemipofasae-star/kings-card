@@ -97,13 +97,17 @@
     { k: 'pickThree', n: 5, t: 'Pick three', d: 'The next player takes three.' },
     { k: 'suspension', n: 8, t: 'Suspension', d: 'The next player misses a turn.' },
     { k: 'generalMarket', n: 14, t: 'General market', d: 'Everyone else takes one. You go again.' },
-    { k: 'finishOnAction', t: 'Finish on an action card', d: 'Your last card may be a 1, 2, 5, 8, 14 or 20.' },
     { k: 'callLast', t: 'Call last card yourself', d: 'Tap Last card before you go down to one. Forget, and you take two.' }
   ];
   var KO_TEXT = {
     off: 'Off. Each round stands alone.',
     count: 'When someone checks up, everyone counts their cards. The heaviest hands go out and the rest play the next stage.',
     playon: 'Play every card and you are through. The round carries on until only the losers are left holding cards.'
+  };
+  var FINISH_TEXT = {
+    any: 'Any card that fits can be your last card, action cards included.',
+    noturn: 'You may check up on a 2 or a 5, but not on a 20 or a card that hands the turn back to you (1, 8, 14).',
+    plain: 'Plain numbers only. If your last card is a 1, 2, 5, 8, 14 or 20, you go to market instead.'
   };
   var DEFEND_TEXT = {
     off: 'Off. A pick cannot be answered.',
@@ -118,6 +122,8 @@
       h += '<div class="rule">' + (r.n ? '<span class="num-chip">' + r.n + '</span>' : '') + '<div class="tx"><b>' + r.t + '</b><span class="d">' + r.d + '</span></div><button class="sw" role="switch" data-k="' + r.k + '" aria-label="' + r.t + '"' + (readOnly ? ' disabled' : '') + '></button></div>';
     });
     h += '<div class="rule col"><div class="tx"><b>Defending a pick</b><span class="d">' + DEFEND_TEXT[rules.defend] + '</span></div><div class="seg" data-seg="defend"></div></div>';
+    h += '<div class="rule col"><div class="tx"><b>Checking up</b><span class="d">' + FINISH_TEXT[rules.finish] + '</span></div><div class="seg" data-seg="finish"></div></div>';
+    h += '<div class="rule' + (rules.finish === 'plain' ? ' hide' : '') + '"><div class="tx"><b>Last card still bites</b><span class="d">Check up on a 2, 5 or 14 and the others still take their cards before the count.</span></div><button class="sw" role="switch" data-k="finishPenalty" aria-label="Last card still bites"' + (readOnly ? ' disabled' : '') + '></button></div>';
     h += '<div class="rule col"><div class="tx"><b>When the market runs out</b><span class="d">The pile is shuffled back in by itself, or the round stops and everyone counts cards. Fewest points wins, stars count double.</span></div><div class="seg" data-seg="marketOut"></div></div>';
     h += '<div class="rule col"><div class="tx"><b>Knockout</b><span class="d">' + KO_TEXT[rules.knockout] + (ko ? ' Stages deal themselves until one champion is left. Players who are out can watch or leave.' : '') + '</span></div><div class="seg" data-seg="knockout"></div></div>';
     h += '<div class="rule col' + (ko ? '' : ' hide') + '"><div class="tx"><b>Out each stage</b><span class="d">How many players are knocked out every time.</span></div><div class="seg" data-seg="knockN"></div></div>';
@@ -136,6 +142,7 @@
       };
     });
     function redraw() { changed(); rulesForm(el, rules, onChange, readOnly); }
+    segment(el.querySelector('[data-seg="finish"]'), [['any', 'Any card'], ['noturn', 'Not 20, 1, 8, 14'], ['plain', 'Numbers only']], rules.finish, function (v) { rules.finish = v; redraw(); });
     segment(el.querySelector('[data-seg="defend"]'), [['off', 'Off'], ['block', 'Ends there'], ['pass', 'Passes on']], rules.defend, function (v) { rules.defend = v; redraw(); });
     segment(el.querySelector('[data-seg="knockout"]'), [['off', 'Off'], ['count', 'Count cards'], ['playon', 'Play on']], rules.knockout, function (v) { rules.knockout = v; redraw(); });
     segment(el.querySelector('[data-seg="knockN"]'), [[1, '1'], [2, '2'], [3, '3']], rules.knockN, function (v) { rules.knockN = v; changed(); });
@@ -179,7 +186,7 @@
     h += ex({ s: 'star', n: 8 }, 'Suspension', 'The next player misses a turn. With two players, you go again.');
     h += ex({ s: 'square', n: 14 }, 'General market', 'Every other player takes one card and you play again.');
     h += ex({ s: 'whot', n: 20 }, 'The 20', 'Goes on anything. You name the shape the next player must follow.');
-    h += '<h3>Last card and check up</h3><p>The table hears it when someone is down to one card. If your house makes players call it themselves, tap Last card before you play down to one, or take two from the market.</p>';
+    h += '<h3>Last card and check up</h3><p>Your house decides which card may be the last one: any card, anything except a 20 or a card that hands the turn back (1, 8, 14), or plain numbers only. If your last card is not allowed, you go to market.</p><p>The table hears it when someone is down to one card. If your house makes players call it themselves, tap Last card before you play down to one, or take two from the market.</p>';
     h += '<h3>When the market runs out</h3><p>Either the pile is shuffled back in by itself, or the round stops and everyone counts what they hold. Fewest points wins. Stars count double (the small number inside the star) and a 20 counts 20.</p>';
     h += '<h3>Knockout</h3><p>Turn on Knockout to play down to one champion. With Count cards, a stage ends at check up and the heaviest hands go out. With Play on, everyone who plays all their cards is through and the last ones holding cards go out. The next stage deals itself. If you are out you can stay and watch, or leave.</p>';
     h += '<h3>Playing with friends</h3><p>One person hosts. Everyone joins the host\'s hotspot or the same Wi-Fi, then opens Play with friends. No internet or data is needed.</p>';
