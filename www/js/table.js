@@ -78,7 +78,8 @@
       var area = H - this.playTop;
       cw = Math.max(58, Math.min(W * 0.25, area * 0.142, 122));
       this.cs = 1.15; // the market and pile are drawn a little larger than hand cards
-      this.cy = this.playTop + area * 0.47;
+      // with four or five players across the top, the middle sits a little lower to clear their cards
+      this.cy = this.playTop + area * (this.view.players.length >= 5 ? 0.495 : 0.47);
       this.mx = W * 0.32; this.px = W * 0.68;
       this.baseY = H - sab - 18 - cw * 0.7;
       this.fanScale = 0.36;
