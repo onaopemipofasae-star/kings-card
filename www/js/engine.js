@@ -34,7 +34,8 @@
     roundsToWin: 1,         // used when knockout is off
     turnSeconds: 0,         // 0 = no timer
     knockout: 'off',        // 'off' | 'count' (count cards at check up) | 'playon' (play on until the losers are left)
-    knockN: 1               // players knocked out each stage
+    knockN: 1,              // players knocked out each stage
+    pace: 'normal'          // how quickly the table moves: 'slow' | 'normal' | 'fast'
   };
 
   /* One pack is 54 cards. Big tables (five or six players) use two packs so the market lasts. */
@@ -117,6 +118,7 @@
     if (['any', 'noturn', 'plain'].indexOf(r.finish) < 0) r.finish = 'any';
     if (['off', 'block', 'pass'].indexOf(r.defend) < 0) r.defend = 'block';
     if (['off', 'count', 'playon'].indexOf(r.knockout) < 0) r.knockout = 'off';
+    if (['slow', 'normal', 'fast'].indexOf(r.pace) < 0) r.pace = 'normal';
     r.knockN = Math.max(1, Math.min(3, r.knockN | 0));
     r.handSize = Math.max(3, Math.min(7, r.handSize | 0));
     return r;

@@ -52,7 +52,7 @@ release, or once strangers install the game, move to a private key kept in GitHu
 Cards each (3 to 7), Hold on (1), Pick two (2), Pick three (5), Suspension (8), General market (14),
 defending a pick (off, ends there, or passes on), which card may check up (any card, not a 20 or
 a turn-back card, or plain numbers only), whether a last 2, 5 or 14 still bites, calling last card
-yourself, what happens when the market runs out, rounds to win, a turn timer, and knockout
+yourself, game pace (slow, normal, fast), what happens when the market runs out, rounds to win, a turn timer, and knockout
 (off, count cards at check up, or play on) with one to three players out each stage.
 
 Tables of five or six play with two packs so the market lasts.

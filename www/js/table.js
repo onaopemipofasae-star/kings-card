@@ -6,7 +6,7 @@
   'use strict';
   var KC = root.KC, E = KC.Engine, T = KC.T, C = KC.Cards, S = KC.Sound;
   var $ = function (id) { return document.getElementById(id); };
-  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms / (KC.speed || 1)); }); }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms * KC.beat()); }); }
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
@@ -150,6 +150,7 @@
     $('t-market').querySelectorAll('.stk').forEach(function (s) { s.innerHTML = C.back(); });
     this.clearCards();
     this.measure();
+    KC.setPace(view.rules.pace); this.applyBeat();
     this.updateSeats(); this.updateMarket(); this.layoutMeRow(1);
     $('t-status').textContent = ''; $('t-round').textContent = '';
   };
@@ -339,7 +340,7 @@
     b.className = 'banner' + (o.gold ? ' gold' : '');
     b.querySelector('.who').textContent = who || '';
     b.querySelector('.say').innerHTML = (o.icon || '') + '<span>' + esc(say) + '</span>';
-    b.style.setProperty('--bd', ((o.ms || 1000) / (KC.speed || 1)) + 'ms');
+    b.style.setProperty('--bd', ((o.ms || 1000) * KC.beat()) + 'ms');
     void b.offsetWidth;
     b.classList.add('go');
   };
@@ -370,6 +371,8 @@
     var ev = msg.events;
     // rules and names can only be read from a view, so adopt the new one before animating a fresh round
     if (ev.length && ev[0].t === 'shuffle') { this.view = msg.view; this.updateSeats(); }
+    KC.setPace(msg.view.rules.pace);
+    this.applyBeat();
     if (this.choosing) { this.choosing = false; KC.UI.closeSheet(true); } // the timer chose for us
     this.lockHand();
     for (var i = 0; i < ev.length; i++) {
@@ -378,6 +381,13 @@
     }
     this.view = msg.view; this.turnMs = msg.turnMs || 0; this.nextIn = msg.nextIn || 0;
     this.reconcile();
+  };
+
+  /* Cards glide at the table's pace too (the CSS reads these). */
+  TableView.prototype.applyBeat = function () {
+    var b = KC.beat();
+    this.root.style.setProperty('--fly', Math.round(640 * b) + 'ms');
+    this.root.style.setProperty('--flip', Math.round(460 * b) + 'ms');
   };
 
   TableView.prototype.lockHand = function () {
@@ -435,7 +445,7 @@
         await sleep(T.start);
         break;
       }
-      case 'turn': this.setActive(e.p); break;
+      case 'turn': this.setActive(e.p); await sleep(T.turn); break; // a beat to see whose turn it is
       case 'play': {
         if (e.p === me) {
           el = this.cards[e.card.id];
@@ -452,10 +462,10 @@
         this.pileEls.push(el);
         var z = 50 + this.pileEls.length + (this._pz = (this._pz || 0) + 1);
         this.place(el, this.pilePos(el, 600));
-        (function (card, zz) { setTimeout(function () { card.style.zIndex = zz; }, 430); })(el, z);
+        (function (card, zz) { setTimeout(function () { card.style.zIndex = zz; }, 620 * KC.beat()); })(el, z);
         if (e.p === me) this.layoutHand(); else this.layoutOpp(e.p);
         this.setNeed(null);
-        setTimeout(function () { S.play('card'); }, 170);
+        setTimeout(function () { S.play('card'); }, 300 * KC.beat());
         while (this.pileEls.length > 6) { var old = this.pileEls.shift(); if (old._card) delete this.cards[old._card.id]; this.drop(old, true); }
         await sleep(T.play);
         break;
@@ -593,7 +603,8 @@
     this.updateSeats();
     // watching the computer finish a knockout you are out of: run it faster
     var meP = v.players[this.me];
-    KC.speed = this.o.solo && v.phase !== 'over' && (meP.out || meP.done) ? 2.2 : 1;
+    KC.speed = this.o.solo && v.phase !== 'over' && (meP.out || meP.done) ? 2.6 : 1;
+    this.applyBeat();
   };
 
   /* Runs when all animation has finished: decide what the player may do now. */

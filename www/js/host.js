@@ -9,12 +9,18 @@
   /* How long each event takes to show on screen (ms). The table view animates with these,
      and the host uses them to wait before the next computer move. */
   var T = KC.T = {
-    shuffle: 1150, dealCard: 100, dealEnd: 380, start: 560, play: 520,
-    fx: 1050, fxWhot: 380, drawBase: 180, drawCard: 210, need: 950,
-    reshuffle: 950, last: 950, caught: 1050, count: 1100, win: 1300, safe: 1150
+    shuffle: 1300, dealCard: 140, dealEnd: 500, start: 800, play: 820, turn: 320,
+    fx: 1450, fxWhot: 500, drawBase: 300, drawCard: 330, need: 1350,
+    reshuffle: 1200, last: 1250, caught: 1400, count: 1400, win: 1700, safe: 1500
   };
   var NEXT_STAGE_MS = 9000; // a knockout deals its next stage by itself after this long
   KC.speed = 1;             // above 1 fast-forwards (used when you are out and only watching the computer)
+  // The host's "Game pace" rule stretches or shrinks every wait at the table, for everyone alike.
+  var PACE = { slow: 1.4, normal: 1, fast: 0.62 };
+  KC.tempo = 1;
+  KC.setPace = function (pace) { KC.tempo = PACE[pace] || 1; };
+  /* One number for "how long is a beat right now": pace, and fast-forward while you only watch. */
+  KC.beat = function () { return (KC.tempo || 1) / (KC.speed || 1); };
 
   function estimate(events) {
     var ms = 0;
@@ -32,8 +38,9 @@
       else if (e.t === 'count') ms += T.count;
       else if (e.t === 'win') ms += T.win;
       else if (e.t === 'safe') ms += T.safe;
+      else if (e.t === 'turn') ms += T.turn;
     });
-    return ms / (KC.speed || 1);
+    return ms * KC.beat();
   }
   KC.estimate = estimate;
 
@@ -54,6 +61,7 @@
 
   Host.prototype.emit = function (events, before) {
     var st = this.state, self = this;
+    KC.setPace(st.rules.pace);
     this.mem.observe(events, before);
     var wait = estimate(events);
     this.busyUntil = Date.now() + wait;
@@ -95,7 +103,8 @@
     var P = st.players[st.turn];
     var wait = Math.max(0, this.busyUntil - Date.now());
     if (P.kind === 'bot') {
-      var think = (st.phase === 'call' ? 450 : 550 + Math.random() * 650) / (KC.speed || 1);
+      // long enough to see what the last player did before the computer answers
+      var think = (st.phase === 'call' ? 750 : 1100 + Math.random() * 1000) * KC.beat();
       this.timer = setTimeout(function () { self.botMove(); }, wait + think);
     } else if (st.rules.turnSeconds) {
       this.timer = setTimeout(function () { self.timeUp(); }, wait + st.rules.turnSeconds * 1000 + 400);

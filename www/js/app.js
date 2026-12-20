@@ -128,6 +128,7 @@
     h += '<div class="rule col"><div class="tx"><b>Knockout</b><span class="d">' + KO_TEXT[rules.knockout] + (ko ? ' Stages deal themselves until one champion is left. Players who are out can watch or leave.' : '') + '</span></div><div class="seg" data-seg="knockout"></div></div>';
     h += '<div class="rule col' + (ko ? '' : ' hide') + '"><div class="tx"><b>Out each stage</b><span class="d">How many players are knocked out every time.</span></div><div class="seg" data-seg="knockN"></div></div>';
     h += '<div class="rule col' + (ko ? ' hide' : '') + '"><div class="tx"><b>Rounds to win</b></div><div class="seg" data-seg="roundsToWin"></div></div>';
+    h += '<div class="rule col"><div class="tx"><b>Game pace</b><span class="d">How quickly cards are played and the computer answers. Slow gives everyone time to follow each move.</span></div><div class="seg" data-seg="pace"></div></div>';
     h += '<div class="rule col"><div class="tx"><b>Turn timer</b><span class="d">When time is up you go to market.</span></div><div class="seg" data-seg="turnSeconds"></div></div>';
     h += '</div>';
     el.innerHTML = h;
@@ -148,6 +149,7 @@
     segment(el.querySelector('[data-seg="knockN"]'), [[1, '1'], [2, '2'], [3, '3']], rules.knockN, function (v) { rules.knockN = v; changed(); });
     segment(el.querySelector('[data-seg="marketOut"]'), [['reshuffle', 'Shuffle the pile'], ['count', 'Count cards']], rules.marketOut, function (v) { rules.marketOut = v; changed(); });
     segment(el.querySelector('[data-seg="roundsToWin"]'), [[1, '1'], [2, '2'], [3, '3'], [5, '5']], rules.roundsToWin, function (v) { rules.roundsToWin = v; changed(); });
+    segment(el.querySelector('[data-seg="pace"]'), [['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast']], rules.pace, function (v) { rules.pace = v; changed(); });
     segment(el.querySelector('[data-seg="turnSeconds"]'), [[0, 'Off'], [10, '10s'], [20, '20s'], [30, '30s']], rules.turnSeconds, function (v) { rules.turnSeconds = v; changed(); });
   }
   function copyRules(r) { return JSON.parse(JSON.stringify(r)); }
