@@ -60,6 +60,7 @@
     var leaving = current; current = id;
     if (leaving === 'friends' && id !== 'friends') stopBrowsing();
     if (id === 'friends') startBrowsing();
+    if (id === 'history') renderHistory();
     if (id === 'home') { renderHome(); setTimeout(function () { if (current === 'home') offerUpdate(); }, 500); }
   }
 
@@ -171,6 +172,43 @@
     $('nm-ok').onclick = ok;
     inp.onkeydown = function (e) { if (e.key === 'Enter') ok(); };
     setTimeout(function () { try { inp.focus(); } catch (e) {} }, 250);
+  }
+
+  /* ---------- history: every result, and when it was played ---------- */
+  var MODE_TEXT = { solo: 'Against the computer', host: 'Hotspot, you hosted', guest: 'Hotspot, you joined' };
+  function renderHistory() {
+    var H = KC.History, list = H.load(), el = $('hist-body');
+    if (!list.length) {
+      el.innerHTML = '<div class="panel"><div class="empty-state">No games yet. Every game you finish is written down here with the time, who played and the scores.</div></div>';
+      return;
+    }
+    var s = H.stats(list);
+    var h = '<p class="hist-sum"><b>' + s.games + '</b> ' + (s.games === 1 ? 'game' : 'games') + ' finished, <b>' + s.won + '</b> won' +
+      (s.games ? ' (' + Math.round(100 * s.won / s.games) + '%)' : '') + '.' +
+      (s.best > 1 ? ' Best run: ' + s.best + ' wins in a row.' : '') + '</p>';
+    var day = null, now = Date.now();
+    list.slice().reverse().forEach(function (e) {
+      var label = H.dayLabel(e.t, now);
+      if (label !== day) { if (day !== null) h += '</div>'; h += '<div class="label">' + label + '</div><div class="panel">'; day = label; }
+      var d = H.describe(e);
+      var who = (e.players || []).slice().sort(function (a, b) { return a.pts - b.pts; }).map(function (p) {
+        return '<i class="' + (p.me ? 'me' : '') + (p.out ? ' gone' : '') + '">' + (p.me ? 'You' : esc(p.n)) + ' ' + p.pts + '</i>';
+      }).join(', ');
+      var how = (MODE_TEXT[e.mode] || '') + (e.ko && e.ko !== 'off' ? ', knockout' : e.need > 1 ? ', first to ' + e.need : '') +
+        (e.reason === 'count' ? ', market finished' : '');
+      h += '<div class="hist-row"><time>' + H.timeLabel(e.t) + '</time><div class="tx"><b>' + esc(d.title) + '</b>' +
+        '<div class="who">' + who + (who ? ' points left' : '') + '</div><div class="how">' + how + '</div></div>' +
+        '<em class="pill ' + ({ gold: 'gold', red: 'red', green: '' }[d.tone] !== undefined ? { gold: 'gold', red: 'red', green: '' }[d.tone] : 'plain') + '">' + d.tag + '</em></div>';
+    });
+    h += '</div><p class="note">Kept on this phone only. The lowest points left is the best hand; a crossed-out name was knocked out.</p>' +
+      '<div class="foot"><button class="btn btn-ghost" id="hist-clear">Clear history</button></div>';
+    el.innerHTML = h;
+    $('hist-clear').onclick = function () {
+      S.play('tap');
+      sheet('<h3>Clear history?</h3><p class="sub">All ' + list.length + ' saved results on this phone will be removed. This cannot be undone.</p><div class="stack"><button class="btn btn-danger" id="hc-yes">Clear history</button><button class="btn btn-ghost" id="hc-no">Keep it</button></div>', { mid: true });
+      $('hc-yes').onclick = function () { H.clear(); closeSheet(true); renderHistory(); toast('History cleared'); };
+      $('hc-no').onclick = function () { closeSheet(true); };
+    };
   }
 
   /* ---------- how to play ---------- */

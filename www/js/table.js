@@ -381,6 +381,30 @@
     }
     this.view = msg.view; this.turnMs = msg.turnMs || 0; this.nextIn = msg.nextIn || 0;
     this.reconcile();
+    for (var k = 0; k < ev.length; k++) if (ev[k].t === 'win') this.record(ev[k]);
+  };
+
+  /* Write the finished round or stage into this phone's history, with the time it ended. */
+  TableView.prototype.record = function (w) {
+    if (!KC.History) return;
+    var v = this.view, me = this.me, ko = v.rules.knockout !== 'off';
+    var outNow = ko && w.out.indexOf(me) >= 0;
+    var watched = ko && v.players[me].out && !outNow; // already knocked out before this stage
+    var decided = v.matchWinner != null;
+    var winner = ko && decided ? v.matchWinner : v.winner;
+    try {
+      KC.History.add({
+        t: Date.now(),
+        mode: this.o.solo ? 'solo' : this.o.canControl ? 'host' : 'guest',
+        ko: v.rules.knockout, stage: w.stage || null, round: v.round, need: v.rules.roundsToWin,
+        final: decided, reason: w.reason, win: v.players[winner].name,
+        meWon: ko ? decided && v.matchWinner === me : v.winner === me,
+        meOut: outNow, watched: watched,
+        players: v.players.filter(function (p) { return !ko || !p.out || w.out.indexOf(p.seat) >= 0; }).map(function (p) {
+          return { n: p.name, me: p.seat === me, bot: p.kind === 'bot', pts: w.totals[p.seat], left: (w.hands[p.seat] || []).length, out: w.out.indexOf(p.seat) >= 0, wins: p.wins };
+        })
+      });
+    } catch (e) {}
   };
 
   /* Cards glide at the table's pace too (the CSS reads these). */

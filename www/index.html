@@ -42,8 +42,9 @@
     <div class="home-actions">
       <button class="btn btn-gold" data-go="setup">Play the computer</button>
       <button class="btn btn-ink" data-go="friends">Play with friends</button>
-      <div class="btn-row">
+      <div class="btn-row three">
         <button class="btn btn-ghost" data-go="how">How to play</button>
+        <button class="btn btn-ghost" data-go="history">History</button>
         <button class="btn btn-ghost" data-go="settings">Settings</button>
       </div>
     </div>
@@ -98,6 +99,12 @@
     <div class="scroll how" id="how-body"></div>
   </section>
 
+  <!-- History -->
+  <section class="screen" id="s-history">
+    <div class="bar"><button class="icon-btn" data-back aria-label="Back"></button><h2>History</h2></div>
+    <div class="scroll" id="hist-body"></div>
+  </section>
+
   <!-- Settings -->
   <section class="screen" id="s-settings">
     <div class="bar"><button class="icon-btn" data-back aria-label="Back"></button><h2>Settings</h2></div>
@@ -150,6 +157,7 @@
 <script src="js/sound.js"></script>
 <script src="js/cards.js"></script>
 <script src="js/net.js"></script>
+<script src="js/history.js"></script>
 <script src="js/table.js"></script>
 <script src="js/app.js"></script>
 </body>
